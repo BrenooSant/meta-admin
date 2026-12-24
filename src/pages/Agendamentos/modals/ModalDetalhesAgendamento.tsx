@@ -15,9 +15,10 @@ import {
     Location01Icon,
 } from "@hugeicons/core-free-icons"
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button } from "@heroui/react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { supabase } from "../../../lib/supabase"
 import { type Agendamento } from "../../../hooks/agendamentos/useAgendamentos"
+import { useSenhaProvisoria } from "../../../hooks/agendamentos/useSenhaProvisoria"
 
 interface Props {
     agendamento: Agendamento | null
@@ -40,6 +41,12 @@ function getIconeEsporte(nomeEsporte: string) {
 export function ModalDetalhesAgendamento({ agendamento, isOpen, onOpenChange, onCancelSuccess }: Props) {
     const [cancelando, setCancelando] = useState(false)
     const [erro, setErro] = useState<string | null>(null)
+    const { senha, gerando, erroSenha, gerarSenha, limparSenha } = useSenhaProvisoria()
+
+    // A senha aparece uma vez só: some ao fechar ou trocar de agendamento
+    useEffect(() => {
+        limparSenha()
+    }, [agendamento?.id, isOpen, limparSenha])
 
     if (!agendamento) return null
 
@@ -163,6 +170,38 @@ export function ModalDetalhesAgendamento({ agendamento, isOpen, onOpenChange, on
                                 <HugeiconsIcon icon={Money03Icon} size={20} className="text-maingreen shrink-0" />
                                 <span className="text-sm font-semibold">{precoFormatado}</span>
                             </div>
+
+                            {/* Acesso do cliente ao app */}
+                            {agendamento.usuario.id && (
+                                <div className="border-t border-gray-200 pt-4 space-y-2">
+                                    {senha ? (
+                                        <div role="status" className="space-y-1">
+                                            <p className="text-sm">
+                                                Senha provisória: <strong className="font-mono select-all">{senha}</strong>
+                                            </p>
+                                            <p className="text-xs text-gray-500">
+                                                Envie para o cliente agora. Ela não aparece de novo, e o app vai pedir para ele criar a própria.
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <Button
+                                                size="sm"
+                                                variant="bordered"
+                                                className="rounded-xl font-semibold"
+                                                isLoading={gerando}
+                                                onPress={() => gerarSenha(agendamento.usuario.id!)}
+                                            >
+                                                Gerar senha provisória
+                                            </Button>
+                                            <p className="text-xs text-gray-500">
+                                                Para quem esqueceu a senha do app. A atual deixa de funcionar.
+                                            </p>
+                                        </>
+                                    )}
+                                    {erroSenha && <p className="text-xs text-red-500">{erroSenha}</p>}
+                                </div>
+                            )}
 
                             {erro && (
                                 <p className="text-xs text-red-500">{erro}</p>
