@@ -11,6 +11,7 @@ export interface Agendamento {
   price: number;
   turno: Turno;
   usuario: {
+    id: string | null;
     fullname: string;
     phone: string;
   };
@@ -53,6 +54,7 @@ export function useAgendamentos(dataSelecionada: CalendarDate) {
         booking_end,
         price,
         users (
+          id,
           fullname,
           phone
         ),
@@ -78,6 +80,7 @@ export function useAgendamentos(dataSelecionada: CalendarDate) {
       price: b.price,
       turno: getTurno(new Date(b.booking_start)),
       usuario: {
+        id: b.users?.id ?? null,
         fullname: b.users?.fullname ?? "—",
         phone: b.users?.phone ?? "—",
       },

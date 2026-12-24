@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js"
+import { senhaDescartavel } from "../_shared/senha.ts"
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -76,7 +77,7 @@ Deno.serve(async (req) => {
       const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
         phone,
         phone_confirm: true,
-        password: phone,
+        password: senhaDescartavel(),
         user_metadata: { fullname },
       })
 
